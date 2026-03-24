@@ -1,0 +1,46 @@
+[
+  {
+    "id": 1,
+    "username": "admin",
+    "password": "admin",
+    "role": "admin"
+  },
+  {
+    "id": 2,
+    "username": "it",
+    "password": "it",
+    "role": "it"
+  },
+  {
+    "id": 3,
+    "username": "mng",
+    "password": "mng",
+    "role": "mng"
+  },
+  {
+    "id": 4,
+    "username": "emp",
+    "password": "emp",
+    "role": "emp",
+    "permissions": {
+      "nav.students": true,
+      "nav.doctors": true,
+      "nav.subjects": true,
+      "nav.lectures": true,
+      "nav.reports": true,
+      "btn.students.add": true,
+      "btn.students.edit": true,
+      "btn.doctors.edit": true,
+      "btn.teaching-assistants.view": false,
+      "btn.teaching-assistants.add": false,
+      "btn.teaching-assistants.delete": false,
+      "btn.subjects.edit": true,
+      "btn.lectures.edit": true
+    }
+  },{
+  "id": 5,
+  "username": "dev",
+  "password": "dev",
+  "role": "admin"
+}
+]

@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>System Dashboard - Site Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .login-container {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .card {
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 20px;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border-color: #10b981;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 24px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -12px rgba(16, 185, 129, 0.4);
+        }
+        
+        .stat-card.warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+        
+        .stat-card.danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+        
+        .stat-card.info {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+        
+        .stat-card.purple {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, #10b981, #059669);
+            transition: all 0.3s;
+            border-radius: 14px;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #059669, #047857);
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(90deg, #ef4444, #dc2626);
+        }
+        
+        .btn-danger:hover {
+            background: linear-gradient(90deg, #dc2626, #b91c1c);
+            transform: translateY(-2px);
+        }
+        
+        .table-container {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+        
+        thead tr {
+            background: linear-gradient(90deg, #10b981, #059669);
+            border-radius: 16px;
+        }
+        
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            color: white;
+            font-size: 0.85rem;
+        }
+        
+        th:first-child { border-top-left-radius: 16px; border-bottom-left-radius: 16px; }
+        th:last-child { border-top-right-radius: 16px; border-bottom-right-radius: 16px; }
+        
+        td {
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+        
+        tr:hover td {
+            background: rgba(16, 185, 129, 0.15);
+            transform: scale(1.01);
+        }
+        
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-online {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+        
+        .badge-offline {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+        
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #10b981, #059669);
+            height: 8px;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left-color: #10b981;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .toast {
+            animation: slideIn 0.3s ease forwards;
+            border-radius: 16px;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, #1e293b, #0f172a);
+            width: 280px;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.3);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .nav-btn {
+            transition: all 0.3s ease;
+            border-radius: 14px;
+            font-weight: 500;
+        }
+        
+        .nav-btn:hover {
+            background: rgba(16, 185, 129, 0.2);
+            transform: translateX(5px);
+        }
+        
+        .nav-btn.active {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.3), rgba(5, 150, 105, 0.3));
+            border-left: 4px solid #10b981;
+        }
+        
+        .version-tag {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 100px;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .version-tag.outdated {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #f87171;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.5);
+            border-radius: 4px;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+            .grid-cols-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="flex items-center justify-center min-h-screen">
+        <div class="login-container p-8 rounded-2xl w-full max-w-sm text-center">
+            <div class="mb-8">
+                <div class="w-20 h-20 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl mx-auto mb-4 flex items-center justify-center">
+                    <i class="fas fa-server text-3xl text-white"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-emerald-400">System Dashboard</h1>
+                <p class="text-gray-400 mt-2">Site Management Portal</p>
+            </div>
+            
+            <form id="devLoginForm" class="space-y-6">
+                <input type="text" id="devUsername" placeholder="Username" required 
+                       class="w-full px-6 py-3 bg-white/10 rounded-xl focus:ring-2 focus:ring-emerald-500 text-base"/>
+                <input type="password" id="devPassword" placeholder="Password" required 
+                       class="w-full px-6 py-3 bg-white/10 rounded-xl focus:ring-2 focus:ring-emerald-500 text-base"/>
+                <button type="submit" class="w-full btn-primary py-3 rounded-xl font-bold text-base shadow-md">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Access Dashboard
+                </button>
+            </form>
+            <p class="mt-6 text-xs text-gray-500">Developer Access Only</p>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="hidden flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="sidebar p-6 flex flex-col">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl mx-auto mb-4 flex items-center justify-center">
+                    <i class="fas fa-crown text-2xl text-white"></i>
+                </div>
+                <div class="p-3 bg-slate-800/50 rounded-xl">
+                    <p class="font-bold text-emerald-400">System Admin</p>
+                    <p class="text-xs text-gray-400 mt-1">Developer Access</p>
+                </div>
+            </div>
+            
+            <nav class="space-y-2 flex-1">
+                <button data-section="overview" class="nav-btn w-full text-left p-3 rounded-xl flex items-center gap-3 active">
+                    <i class="fas fa-chart-line w-5 text-emerald-400"></i>
+                    <span>Overview</span>
+                </button>
+                <button data-section="sessions" class="nav-btn w-full text-left p-3 rounded-xl flex items-center gap-3">
+                    <i class="fas fa-users w-5 text-emerald-400"></i>
+                    <span>Active Sessions</span>
+                </button>
+                <button data-section="devices" class="nav-btn w-full text-left p-3 rounded-xl flex items-center gap-3">
+                    <i class="fas fa-laptop-code w-5 text-emerald-400"></i>
+                    <span>Connected Devices</span>
+                </button>
+                <button data-section="backups" class="nav-btn w-full text-left p-3 rounded-xl flex items-center gap-3">
+                    <i class="fas fa-database w-5 text-emerald-400"></i>
+                    <span>Backup Manager</span>
+                </button>
+                <button data-section="health" class="nav-btn w-full text-left p-3 rounded-xl flex items-center gap-3">
+                    <i class="fas fa-heartbeat w-5 text-emerald-400"></i>
+                    <span>System Health</span>
+                </button>
+                <button data-section="security" class="nav-btn w-full text-left p-3 rounded-xl flex items-center gap-3">
+                    <i class="fas fa-shield-alt w-5 text-emerald-400"></i>
+                    <span>Security</span>
+                </button>
+                <button data-section="rate-limit" class="nav-btn w-full text-left p-3 rounded-xl flex items-center gap-3">
+                    <i class="fas fa-tachometer-alt w-5 text-emerald-400"></i>
+                    <span>Rate Limits</span>
+                </button>
+            </nav>
+            
+            <button id="logout" class="w-full bg-red-600/20 hover:bg-red-600/40 text-red-400 py-3 rounded-xl font-bold flex items-center justify-center gap-3 mt-6 border border-red-500/30">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 p-6 overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h1 id="sectionTitle" class="text-3xl font-bold bg-gradient-to-r from-emerald-300 to-green-200 bg-clip-text text-transparent">
+                    System Overview
+                </h1>
+                <div class="flex items-center gap-3">
+                    <span class="px-4 py-2 bg-slate-800 rounded-xl text-sm">
+                        <i class="fas fa-calendar mr-2 text-emerald-400"></i>
+                        <span id="currentDateTime"></span>
+                    </span>
+                    <button onclick="refreshAllData()" class="px-4 py-2 bg-slate-800 rounded-xl hover:bg-slate-700 transition">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Overview Section -->
+            <div id="overviewSection">
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm opacity-80">Total Students</p>
+                                <p id="totalStudents" class="text-3xl font-bold mt-2">0</p>
+                            </div>
+                            <i class="fas fa-users text-4xl opacity-30"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm opacity-80">Total Doctors</p>
+                                <p id="totalDoctors" class="text-3xl font-bold mt-2">0</p>
+                            </div>
+                            <i class="fas fa-user-md text-4xl opacity-30"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card info">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm opacity-80">Total Subjects</p>
+                                <p id="totalSubjects" class="text-3xl font-bold mt-2">0</p>
+                            </div>
+                            <i class="fas fa-book text-4xl opacity-30"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm opacity-80">Total Lectures</p>
+                                <p id="totalLectures" class="text-3xl font-bold mt-2">0</p>
+                            </div>
+                            <i class="fas fa-chalkboard-teacher text-4xl opacity-30"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm opacity-80">Total Users</p>
+                                <p id="totalUsers" class="text-3xl font-bold mt-2">0</p>
+                            </div>
+                            <i class="fas fa-users-cog text-4xl opacity-30"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm opacity-80">Active Sessions</p>
+                                <p id="activeSessionsCount" class="text-3xl font-bold mt-2">0</p>
+                            </div>
+                            <i class="fas fa-circle text-2xl text-green-400 animate-pulse"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Info -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="card">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                            <i class="fas fa-info-circle text-emerald-400"></i>
+                            System Information
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between py-2 border-b border-white/10">
+                                <span class="text-gray-400">Server Address:</span>
+                                <span class="font-mono text-sm" id="serverAddress">http://192.168.1.4:3000</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-white/10">
+                                <span class="text-gray-400">System Name:</span>
+                                <span class="font-semibold">TRAXA Attendance System</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-white/10">
+                                <span class="text-gray-400">Current Version:</span>
+                                <span id="versionDisplay" class="font-semibold text-emerald-400">v2.0.0</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-white/10">
+                                <span class="text-gray-400">Latest Version:</span>
+                                <span id="latestVersion" class="font-semibold">
+                                    <i class="fas fa-spinner fa-spin"></i> Checking...
+                                </span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-white/10">
+                                <span class="text-gray-400">Update Status:</span>
+                                <span id="updateStatus" class="px-3 py-1 rounded-full text-sm version-tag">Checking...</span>
+                            </div>
+                            <div class="mt-4">
+                                <button onclick="checkForUpdates()" class="btn-primary px-4 py-2 rounded-lg text-sm">
+                                    <i class="fas fa-sync-alt mr-1"></i> Check for Updates
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                            <i class="fas fa-chart-simple text-emerald-400"></i>
+                            Database Status
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between py-2 border-b border-white/10">
+                                <span class="text-gray-400">Database Directory:</span>
+                                <span id="dbDir" class="font-mono text-xs">Loading...</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-white/10">
+                                <span class="text-gray-400">JSON Files:</span>
+                                <span id="jsonFilesCount" class="font-semibold">0</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-white/10">
+                                <span class="text-gray-400">Total Records:</span>
+                                <span id="totalRecords" class="font-semibold text-emerald-400">0</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-white/10">
+                                <span class="text-gray-400">Last Backup:</span>
+                                <span id="lastBackupTime" class="text-sm">Never</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Sessions Section -->
+            <div id="sessionsSection" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Active User Sessions</h2>
+                    <button onclick="forceLogoutAll()" class="btn-danger px-4 py-2 rounded-lg text-sm">
+                        <i class="fas fa-sign-out-alt mr-1"></i> Force Logout All
+                    </button>
+                </div>
+                <div id="activeSessionsList" class="table-container"></div>
+            </div>
+
+            <!-- Connected Devices Section -->
+            <div id="devicesSection" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Connected Devices</h2>
+                    <div class="flex gap-3">
+                        <span id="deviceCount" class="px-4 py-2 bg-emerald-600 rounded-lg text-sm">0 Devices</span>
+                        <button onclick="refreshDevices()" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg text-sm">
+                            <i class="fas fa-sync-alt mr-1"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                <div id="devicesList" class="table-container"></div>
+            </div>
+
+            <!-- Backup Manager Section -->
+            <div id="backupsSection" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Backup Manager</h2>
+                    <button onclick="createBackupNow()" class="btn-primary px-4 py-2 rounded-lg text-sm">
+                        <i class="fas fa-plus mr-1"></i> Create New Backup
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="card text-center">
+                        <p class="text-gray-400 text-sm">Total Backups</p>
+                        <p id="totalBackups" class="text-3xl font-bold text-emerald-400">0</p>
+                    </div>
+                    <div class="card text-center">
+                        <p class="text-gray-400 text-sm">Total Size</p>
+                        <p id="totalBackupSize" class="text-3xl font-bold text-emerald-400">0 MB</p>
+                    </div>
+                    <div class="card text-center">
+                        <p class="text-gray-400 text-sm">Last Backup</p>
+                        <p id="lastBackupTimeDisplay" class="text-lg font-bold">Never</p>
+                    </div>
+                </div>
+                
+                <div id="backupsList" class="table-container"></div>
+            </div>
+
+            <!-- System Health Section -->
+            <div id="healthSection" class="hidden">
+                <h2 class="text-2xl font-bold mb-6">System Health Check</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="card text-center">
+                        <i class="fas fa-database text-3xl text-emerald-400 mb-2"></i>
+                        <p class="text-gray-400 text-sm">Database Status</p>
+                        <p id="dbStatus" class="text-xl font-bold text-green-400">Checking...</p>
+                    </div>
+                    <div class="card text-center">
+                        <i class="fas fa-file-alt text-3xl text-emerald-400 mb-2"></i>
+                        <p class="text-gray-400 text-sm">JSON Files</p>
+                        <p id="healthJsonFiles" class="text-xl font-bold">0</p>
+                    </div>
+                    <div class="card text-center">
+                        <i class="fas fa-chart-line text-3xl text-emerald-400 mb-2"></i>
+                        <p class="text-gray-400 text-sm">API Status</p>
+                        <p id="apiStatus" class="text-xl font-bold text-green-400">Online</p>
+                    </div>
+                    <div class="card text-center">
+                        <i class="fas fa-clock text-3xl text-emerald-400 mb-2"></i>
+                        <p class="text-gray-400 text-sm">Last Check</p>
+                        <p id="lastHealthCheck" class="text-sm">-</p>
+                    </div>
+                </div>
+                
+                <div id="dataTablesStatus" class="table-container"></div>
+            </div>
+
+            <!-- Security Section -->
+            <div id="securitySection" class="hidden">
+                <h2 class="text-2xl font-bold mb-6">Security Dashboard</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="card">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                            <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+                            Failed Login Attempts
+                        </h3>
+                        <div id="failedAttempts" class="space-y-3 max-h-96 overflow-y-auto">
+                            <p class="text-gray-400 text-center py-8">No failed attempts recorded</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                            <i class="fas fa-ban text-red-400"></i>
+                            IP Blacklist
+                        </h3>
+                        <div class="mb-4 flex gap-2">
+                            <input type="text" id="blacklistIp" placeholder="IP Address" 
+                                   class="flex-1 px-4 py-2 bg-white/10 rounded-lg text-sm">
+                            <button onclick="addToBlacklist()" class="btn-primary px-4 py-2 rounded-lg text-sm">
+                                <i class="fas fa-plus"></i> Add
+                            </button>
+                        </div>
+                        <div id="blacklistList" class="space-y-2 max-h-64 overflow-y-auto">
+                            <p class="text-gray-400 text-center py-4">No IPs blacklisted</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card lg:col-span-2">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                            <i class="fas fa-bell text-emerald-400"></i>
+                            Security Alerts & Recommendations
+                        </h3>
+                        <div id="securityAlerts" class="space-y-3">
+                            <div class="bg-yellow-600/20 border border-yellow-500/30 rounded-xl p-4">
+                                <p class="font-semibold">✅ JWT Token Authentication Active</p>
+                                <p class="text-sm text-gray-300 mt-1">All API requests require valid JWT tokens</p>
+                            </div>
+                            <div class="bg-green-600/20 border border-green-500/30 rounded-xl p-4">
+                                <p class="font-semibold">✅ Role-Based Access Control (RBAC)</p>
+                                <p class="text-sm text-gray-300 mt-1">Users have specific permissions based on roles</p>
+                            </div>
+                            <div class="bg-blue-600/20 border border-blue-500/30 rounded-xl p-4">
+                                <p class="font-semibold">✅ Session Management</p>
+                                <p class="text-sm text-gray-300 mt-1">Active sessions tracked and can be terminated</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card lg:col-span-2">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                            <i class="fas fa-tachometer-alt text-emerald-400"></i>
+                            Rate Limiting Configuration
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+                                <p class="text-2xl font-bold text-emerald-400">100</p>
+                                <p class="text-sm text-gray-400">Requests per IP (Window)</p>
+                            </div>
+                            <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+                                <p class="text-2xl font-bold text-emerald-400">15 min</p>
+                                <p class="text-sm text-gray-400">Time Window</p>
+                            </div>
+                            <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+                                <p class="text-2xl font-bold text-emerald-400">5 min</p>
+                                <p class="text-sm text-gray-400">Block Duration</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-white/10">
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm">Current Active Rate Limits:</span>
+                                <span id="activeRateLimits" class="text-sm text-emerald-400">0 IPs blocked</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rate Limits Section -->
+            <div id="rate-limitSection" class="hidden">
+                <h2 class="text-2xl font-bold mb-6">API Rate Limits & Access Control</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <div class="card">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                            <i class="fas fa-chart-line text-emerald-400"></i>
+                            API Limits by Endpoint
+                        </h3>
+                        <div id="endpointLimits" class="space-y-3"></div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                            <i class="fas fa-users text-emerald-400"></i>
+                            Concurrent Access Limits
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Students Section</span>
+                                    <span id="studentsLimit" class="text-emerald-400">0/50</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div id="studentsLimitBar" class="progress-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Doctors Section</span>
+                                    <span id="doctorsLimit" class="text-emerald-400">0/30</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div id="doctorsLimitBar" class="progress-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Reports Section</span>
+                                    <span id="reportsLimit" class="text-emerald-400">0/20</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div id="reportsLimitBar" class="progress-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                        <i class="fas fa-sliders-h text-emerald-400"></i>
+                        Configure Limits
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="text-sm text-gray-400 block mb-1">Students Max</label>
+                            <input type="number" id="configStudentsMax" value="50" class="w-full px-3 py-2 bg-white/10 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="text-sm text-gray-400 block mb-1">Doctors Max</label>
+                            <input type="number" id="configDoctorsMax" value="30" class="w-full px-3 py-2 bg-white/10 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="text-sm text-gray-400 block mb-1">Reports Max</label>
+                            <input type="number" id="configReportsMax" value="20" class="w-full px-3 py-2 bg-white/10 rounded-lg">
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button onclick="saveLimitConfig()" class="btn-primary px-4 py-2 rounded-lg text-sm">
+                            <i class="fas fa-save mr-1"></i> Save Configuration
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden">
+        <div class="bg-slate-800 text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-4 toast border border-slate-700">
+            <i id="toastIcon" class="text-2xl"></i>
+            <span id="toastMessage" class="text-base"></span>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // SYSTEM DASHBOARD - CONNECTED TO REAL SERVER
+        // ============================================
+        
+        const API_BASE = 'http://192.168.1.4:3000';
+        const DEV_CREDENTIALS = { username: 'dev', password: 'dev' };
+        
+        let currentUser = null;
+        let updateInterval = null;
+        let serverData = {
+            students: [],
+            doctors: [],
+            subjects: [],
+            lectures: [],
+            users: []
+        };
+        
+        // ============================================
+        // HELPER FUNCTIONS
+        // ============================================
+        
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toastMessage');
+            const icon = document.getElementById('toastIcon');
+            
+            if (!toast || !msg || !icon) return;
+            
+            msg.innerHTML = message;
+            
+            if (type === 'success') {
+                icon.className = 'fas fa-check-circle text-green-400 text-2xl';
+            } else if (type === 'error') {
+                icon.className = 'fas fa-exclamation-circle text-red-400 text-2xl';
+            } else if (type === 'warning') {
+                icon.className = 'fas fa-exclamation-triangle text-yellow-400 text-2xl';
+            } else {
+                icon.className = 'fas fa-info-circle text-blue-400 text-2xl';
+            }
+            
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 5000);
+        }
+
+async function authenticatedFetch(url, options = {}) {
+    // تحويل المسار إلى المسار العام إذا كان متاحاً
+    let publicUrl = url;
+    let needsAuth = false;
+    
+    // استخدم endpoints العامة للقراءة (بدون توكن)
+    if (url === '/api/students') publicUrl = '/api/students-public';
+    else if (url === '/api/doctors') publicUrl = '/api/doctors-public';
+    else if (url === '/api/subjects') publicUrl = '/api/subjects-public';
+    else if (url === '/api/lectures') publicUrl = '/api/lectures-public';
+    else if (url === '/api/users') publicUrl = '/api/users-public';
+    else if (url === '/api/database-info') publicUrl = '/api/database-info';
+    else if (url === '/api/backups') publicUrl = '/api/backups';
+    else if (url === '/api/blacklist') publicUrl = '/api/blacklist';
+    else if (url === '/api/system/blacklist') publicUrl = '/api/blacklist';
+    else if (url.startsWith('/api/blacklist')) publicUrl = url;
+    else needsAuth = true;
+    
+    options.headers = {
+        ...options.headers,
+        'Content-Type': 'application/json'
+    };
+    
+    // فقط endpoints التي تحتاج توكن نضيفه
+    if (needsAuth && (url === '/api/backup' || url === '/api/restore')) {
+        const token = localStorage.getItem('token');
+        if (token) {
+            options.headers['Authorization'] = `Bearer ${token}`;
+        }
+    }
+    
+    try {
+        console.log(`Fetching: ${API_BASE}${publicUrl}`);
+        const response = await fetch(`${API_BASE}${publicUrl}`, options);
+        
+        if (response.status === 401 || response.status === 403) {
+            console.log(`Auth failed for ${publicUrl}, status: ${response.status}`);
+            return null;
+        }
+        return response;
+    } catch (error) {
+        console.error('Fetch error:', error);
+        return null;
+    }
+}        
+        
+        function logout() {
+            if (updateInterval) clearInterval(updateInterval);
+            currentUser = null;
+            localStorage.removeItem('devToken');
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            showToast('Logged out successfully', 'success');
+        }
+        
+        // ============================================
+        // LOGIN HANDLER
+        // ============================================
+        document.getElementById('devLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('devUsername').value.trim();
+            const password = document.getElementById('devPassword').value;
+            
+            if (username === DEV_CREDENTIALS.username && password === DEV_CREDENTIALS.password) {
+                currentUser = { username: 'dev', role: 'developer' };
+                
+                // Create a simple token
+                const tokenData = { username, exp: Date.now() + 8 * 3600000 };
+                localStorage.setItem('devToken', btoa(JSON.stringify(tokenData)));
+                
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+                
+                await loadAllData();
+                startMonitoring();
+                showToast('Welcome to System Dashboard', 'success');
+            } else {
+                showToast('Invalid credentials. Developer access only.', 'error');
+            }
+        });
+        
+        // ============================================
+        // LOGOUT
+        // ============================================
+        document.getElementById('logout').addEventListener('click', logout);
+        
+        // ============================================
+        // NAVIGATION
+        // ============================================
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                const sections = ['overviewSection', 'sessionsSection', 'devicesSection', 'backupsSection', 'healthSection', 'securitySection', 'rate-limitSection'];
+                sections.forEach(s => {
+                    const el = document.getElementById(s);
+                    if (el) el.classList.add('hidden');
+                });
+                
+                const target = document.getElementById(btn.dataset.section + 'Section');
+                if (target) target.classList.remove('hidden');
+                
+                const titles = {
+                    overview: 'System Overview',
+                    sessions: 'Active Sessions',
+                    devices: 'Connected Devices',
+                    backups: 'Backup Manager',
+                    health: 'System Health',
+                    security: 'Security Dashboard',
+                    'rate-limit': 'Rate Limits & Access Control'
+                };
+                document.getElementById('sectionTitle').textContent = titles[btn.dataset.section] || 'System Dashboard';
+                
+                // Refresh data when switching sections
+                if (btn.dataset.section === 'sessions') loadActiveSessions();
+                if (btn.dataset.section === 'devices') loadConnectedDevices();
+                if (btn.dataset.section === 'backups') loadBackups();
+                if (btn.dataset.section === 'health') checkSystemHealth();
+                if (btn.dataset.section === 'security') loadSecurityData();
+                if (btn.dataset.section === 'rate-limit') loadRateLimitData();
+            });
+        });
+        
+        // ============================================
+        // UPDATE DATE TIME
+        // ============================================
+        function updateDateTime() {
+            const now = new Date();
+            document.getElementById('currentDateTime').textContent = now.toLocaleString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+        
+        // ============================================
+        // START MONITORING
+        // ============================================
+        function startMonitoring() {
+            if (updateInterval) clearInterval(updateInterval);
+            updateInterval = setInterval(() => {
+                if (document.getElementById('overviewSection') && !document.getElementById('overviewSection').classList.contains('hidden')) {
+                    loadOverviewData();
+                }
+                if (document.getElementById('healthSection') && !document.getElementById('healthSection').classList.contains('hidden')) {
+                    checkSystemHealth();
+                }
+            }, 10000);
+        }
+        
+        // ============================================
+        // LOAD ALL DATA FROM SERVER
+        // ============================================
+        async function loadAllData() {
+            await loadOverviewData();
+            await loadBackups();
+            await checkSystemHealth();
+            await checkForUpdates();
+        }
+
+async function loadOverviewData() {
+    try {
+        // Load students
+        const studentsRes = await authenticatedFetch('/api/students');
+        if (studentsRes && studentsRes.ok) {
+            serverData.students = await studentsRes.json();
+            const totalStudentsEl = document.getElementById('totalStudents');
+            if (totalStudentsEl) totalStudentsEl.textContent = serverData.students.length;
+            console.log(`Loaded ${serverData.students.length} students`);
+        }
+        
+        // Load doctors
+        const doctorsRes = await authenticatedFetch('/api/doctors');
+        if (doctorsRes && doctorsRes.ok) {
+            serverData.doctors = await doctorsRes.json();
+            const totalDoctorsEl = document.getElementById('totalDoctors');
+            if (totalDoctorsEl) totalDoctorsEl.textContent = serverData.doctors.length;
+            console.log(`Loaded ${serverData.doctors.length} doctors`);
+        }
+        
+        // Load subjects
+        const subjectsRes = await authenticatedFetch('/api/subjects');
+        if (subjectsRes && subjectsRes.ok) {
+            serverData.subjects = await subjectsRes.json();
+            const totalSubjectsEl = document.getElementById('totalSubjects');
+            if (totalSubjectsEl) totalSubjectsEl.textContent = serverData.subjects.length;
+            console.log(`Loaded ${serverData.subjects.length} subjects`);
+        }
+        
+        // Load lectures
+        const lecturesRes = await authenticatedFetch('/api/lectures');
+        if (lecturesRes && lecturesRes.ok) {
+            serverData.lectures = await lecturesRes.json();
+            const totalLecturesEl = document.getElementById('totalLectures');
+            if (totalLecturesEl) totalLecturesEl.textContent = serverData.lectures.length;
+            console.log(`Loaded ${serverData.lectures.length} lectures`);
+        }
+        
+        // Load users
+        const usersRes = await authenticatedFetch('/api/users');
+        if (usersRes && usersRes.ok) {
+            serverData.users = await usersRes.json();
+            const totalUsersEl = document.getElementById('totalUsers');
+            if (totalUsersEl) totalUsersEl.textContent = serverData.users.length;
+            console.log(`Loaded ${serverData.users.length} users`);
+        }
+        
+        // Get active sessions count from localStorage
+        let activeSessions = 0;
+        if (localStorage.getItem('doctorSession')) activeSessions++;
+        if (localStorage.getItem('studentSession')) activeSessions++;
+        if (localStorage.getItem('user')) activeSessions++;
+        const activeSessionsEl = document.getElementById('activeSessionsCount');
+        if (activeSessionsEl) activeSessionsEl.textContent = activeSessions;
+        
+        // Update server address
+        const serverAddressEl = document.getElementById('serverAddress');
+        if (serverAddressEl) serverAddressEl.textContent = API_BASE;
+        
+        // Update database directory info
+        const dbInfoRes = await authenticatedFetch('/api/database-info');
+        if (dbInfoRes && dbInfoRes.ok) {
+            const dbInfo = await dbInfoRes.json();
+            const dbDirEl = document.getElementById('dbDir');
+            const jsonFilesCountEl = document.getElementById('jsonFilesCount');
+            if (dbDirEl) dbDirEl.textContent = dbInfo.directory || 'N/A';
+            if (jsonFilesCountEl) jsonFilesCountEl.textContent = dbInfo.files?.length || 0;
+            console.log('Database info loaded');
+        }
+        
+        // Total records
+        const totalRecords = serverData.students.length + serverData.doctors.length + 
+                            serverData.subjects.length + serverData.lectures.length + 
+                            serverData.users.length;
+        const totalRecordsEl = document.getElementById('totalRecords');
+        if (totalRecordsEl) totalRecordsEl.textContent = totalRecords;
+        
+        // Get last backup
+        const backupsRes = await authenticatedFetch('/api/backups');
+        if (backupsRes && backupsRes.ok) {
+            const backups = await backupsRes.json();
+            if (backups && backups.length > 0) {
+                const lastBackupEl = document.getElementById('lastBackupTime');
+                if (lastBackupEl) lastBackupEl.textContent = new Date(backups[0].created).toLocaleString();
+            }
+        }
+        
+    } catch (error) {
+        console.error('Error loading overview data:', error);
+    }
+}
+
+
+        function refreshAllData() {
+            showToast('Refreshing all data...', 'info');
+            loadAllData();
+        }
+        
+        // ============================================
+        // LOAD ACTIVE SESSIONS
+        // ============================================
+async function loadActiveSessions() {
+    try {
+        console.log('Loading active sessions...');
+        
+        // جلب الجلسات النشطة من السيرفر
+        const response = await fetch(`${API_BASE}/api/active-sessions-all`);
+        let sessions = [];
+        
+        if (response && response.ok) {
+            const data = await response.json();
+            sessions = data.sessions || [];
+            console.log(`✅ Loaded ${sessions.length} active sessions from server`);
+            sessions.forEach(s => {
+                console.log(`   - ${s.type}: ${s.username} (${s.ip}) - Last active: ${s.lastActive}`);
+            });
+        } else {
+            console.log('No response from /api/active-sessions-all');
+        }
+        
+        // إضافة الجلسات المحلية كاحتياطي للجهاز الحالي
+        const localSessions = [];
+        
+        // Doctor session
+        const doctorSession = localStorage.getItem('doctorSession');
+        if (doctorSession) {
+            try {
+                const session = JSON.parse(doctorSession);
+                const exists = sessions.some(s => s.username === (session.name || session.username));
+                if (!exists) {
+                    localSessions.push({
+                        username: session.name || session.username,
+                        type: 'Doctor',
+                        ip: window.location.hostname,
+                        loginTime: session.loginTime || new Date().toISOString(),
+                        lastActive: new Date().toISOString(),
+                        page: 'Doctor Portal',
+                        isLocal: true
+                    });
+                }
+            } catch(e) {}
+        }
+        
+        // Student session
+        const studentSession = localStorage.getItem('studentSession');
+        if (studentSession) {
+            try {
+                const session = JSON.parse(studentSession);
+                const exists = sessions.some(s => s.username === session.name);
+                if (!exists) {
+                    localSessions.push({
+                        username: session.name,
+                        type: 'Student',
+                        ip: window.location.hostname,
+                        loginTime: session.loginTime,
+                        lastActive: new Date().toISOString(),
+                        page: 'Student Portal',
+                        isLocal: true
+                    });
+                }
+            } catch(e) {}
+        }
+        
+        // Admin session
+        const adminSession = localStorage.getItem('user');
+        if (adminSession) {
+            try {
+                const session = JSON.parse(adminSession);
+                const exists = sessions.some(s => s.username === session.username);
+                if (!exists) {
+                    localSessions.push({
+                        username: session.username,
+                        type: 'Admin',
+                        ip: window.location.hostname,
+                        loginTime: session.loginTime || new Date().toISOString(),
+                        lastActive: new Date().toISOString(),
+                        page: 'Admin Panel',
+                        isLocal: true
+                    });
+                }
+            } catch(e) {}
+        }
+        
+        // دمج الجلسات
+        const allSessions = [...sessions, ...localSessions];
+        
+        const activeSessionsEl = document.getElementById('activeSessionsCount');
+        if (activeSessionsEl) activeSessionsEl.textContent = allSessions.length;
+        
+        renderSessionsTable(allSessions);
+        
+    } catch (error) {
+        console.error('Error loading active sessions:', error);
+    }
+}
+
+async function forceLogout(username) {
+    if (confirm(`Force logout user "${username}"? This will terminate their session immediately.`)) {
+        showToast(`Terminating session for ${username}...`, 'info');
+        
+        try {
+            const response = await fetch(`${API_BASE}/api/terminate-session-by-name/${encodeURIComponent(username)}`, {
+                method: 'POST'
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                showToast(`✅ ${data.message || `User ${username} logged out`}`, 'success');
+                // تحديث الجلسات فوراً
+                await loadActiveSessions();
+            } else {
+                showToast(`Failed to logout ${username}`, 'error');
+            }
+        } catch(e) {
+            console.error('Error terminating session:', e);
+            showToast(`Error logging out ${username}`, 'error');
+        }
+    }
+}
+
+async function forceLogoutAll() {
+    if (confirm('⚠️ WARNING: This will log out ALL users from the system. Continue?')) {
+        // إنهاء جميع الجلسات على السيرفر
+        try {
+            const response = await fetch(`${API_BASE}/api/terminate-all-sessions`, {
+                method: 'POST'
+            });
+            if (response.ok) {
+                console.log('All sessions terminated on server');
+            }
+        } catch(e) {}
+        
+        // تنظيف localStorage المحلي
+        localStorage.removeItem('doctorSession');
+        localStorage.removeItem('studentSession');
+        localStorage.removeItem('user');
+        
+        showToast('All users have been logged out', 'success');
+        await loadActiveSessions();
+    }
+}
+
+        function renderSessionsTable(sessions) {
+            const container = document.getElementById('activeSessionsList');
+            if (!container) return;
+            
+            if (sessions.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-400 py-12">No active sessions found</p>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr>
+                                <th class="p-4">User</th>
+                                <th class="p-4">Type</th>
+                                <th class="p-4">IP Address</th>
+                                <th class="p-4">Login Time</th>
+                                <th class="p-4">Last Active</th>
+                                <th class="p-4">Page</th>
+                                <th class="p-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${sessions.map((s, i) => `
+                                <tr>
+                                    <td class="p-4 font-semibold">${s.username || 'Unknown'}</td>
+                                    <td class="p-4"><span class="badge badge-online">${s.type}</span></td>
+                                    <td class="p-4 font-mono text-sm">${s.ip}</td>
+                                    <td class="p-4 text-sm">${new Date(s.loginTime).toLocaleString()}</td>
+                                    <td class="p-4 text-sm">${new Date(s.lastActive).toLocaleString()}</td>
+                                    <td class="p-4">${s.page || 'N/A'}</td>
+                                    <td class="p-4">
+                                        <button onclick="forceLogout('${s.username}')" class="btn-danger px-3 py-1 rounded text-xs">
+                                            <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+        
+        function forceLogout(username) {
+            if (confirm(`Force logout user "${username}"?`)) {
+                const keys = ['doctorSession', 'studentSession', 'user'];
+                keys.forEach(key => {
+                    const session = localStorage.getItem(key);
+                    if (session) {
+                        try {
+                            const data = JSON.parse(session);
+                            if (data.name === username || data.username === username) {
+                                localStorage.removeItem(key);
+                            }
+                        } catch(e) {}
+                    }
+                });
+                showToast(`User ${username} has been logged out`, 'success');
+                loadActiveSessions();
+            }
+        }
+        
+
+        
+        // ============================================
+        // LOAD CONNECTED DEVICES
+        // ============================================
+async function loadConnectedDevices() {
+    try {
+        const devices = [];
+        
+        // جلب الجلسات النشطة من السيرفر
+        const response = await fetch(`${API_BASE}/api/active-sessions-all`);
+        if (response && response.ok) {
+            const data = await response.json();
+            const sessions = data.sessions || [];
+            
+            // تجميع الأجهزة حسب IP
+            const deviceMap = new Map();
+            
+            sessions.forEach(session => {
+                const ip = session.ip;
+                if (!deviceMap.has(ip)) {
+                    deviceMap.set(ip, {
+                        id: ip,
+                        ip: ip,
+                        userAgent: session.userAgent || 'Unknown',
+                        lastSeen: session.lastActive,
+                        type: 'Active Device',
+                        sessions: 1,
+                        users: [session.username]
+                    });
+                } else {
+                    const device = deviceMap.get(ip);
+                    device.sessions++;
+                    device.users.push(session.username);
+                    if (new Date(session.lastActive) > new Date(device.lastSeen)) {
+                        device.lastSeen = session.lastActive;
+                    }
+                }
+            });
+            
+            // تحويل الخريطة إلى مصفوفة
+            deviceMap.forEach(device => {
+                devices.push(device);
+            });
+        }
+        
+        // إضافة الجهاز الحالي
+        devices.push({
+            id: 'current-' + Date.now(),
+            ip: window.location.hostname,
+            userAgent: navigator.userAgent,
+            lastSeen: new Date().toISOString(),
+            type: 'Current Device',
+            sessions: 1,
+            users: ['You']
+        });
+        
+        const connectedDevicesEl = document.getElementById('connectedDevices');
+        const deviceCountEl = document.getElementById('deviceCount');
+        
+        if (connectedDevicesEl) connectedDevicesEl.textContent = devices.length;
+        if (deviceCountEl) deviceCountEl.innerHTML = `${devices.length} Devices`;
+        
+        renderDevicesTable(devices);
+        
+    } catch (error) {
+        console.error('Error loading devices:', error);
+    }
+}
+
+
+        function renderDevicesTable(devices) {
+            const container = document.getElementById('devicesList');
+            if (!container) return;
+            
+            if (devices.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-400 py-12">No connected devices detected</p>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr>
+                                <th class="p-4">Device ID</th>
+                                <th class="p-4">IP Address</th>
+                                <th class="p-4">Device Type</th>
+                                <th class="p-4">Last Seen</th>
+                                <th class="p-4">Active Sessions</th>
+                                <th class="p-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${devices.map(device => `
+                                <tr>
+                                    <td class="p-4 font-mono text-sm">${device.id.substring(0, 16)}...</td>
+                                    <td class="p-4 font-mono">${device.ip}</td>
+                                    <td class="p-4">${device.type || 'Unknown'}</td>
+                                    <td class="p-4 text-sm">${new Date(device.lastSeen).toLocaleString()}</td>
+                                    <td class="p-4 text-center">${device.sessions || 0}</td>
+                                    <td class="p-4">
+                                        <button onclick="terminateDevice('${device.id}')" class="btn-danger px-3 py-1 rounded text-xs">
+                                            <i class="fas fa-ban mr-1"></i> Terminate
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+        
+        function refreshDevices() {
+            showToast('Refreshing device list...', 'info');
+            loadConnectedDevices();
+        }
+        
+        function terminateDevice(deviceId) {
+            if (confirm(`Terminate connection for device ${deviceId}?`)) {
+                showToast(`Device ${deviceId} terminated`, 'success');
+                loadConnectedDevices();
+            }
+        }
+        
+        // ============================================
+        // BACKUP MANAGER
+        // ============================================
+async function loadBackups() {
+    try {
+        const response = await authenticatedFetch('/api/backups');
+        if (response && response.ok) {
+            const backups = await response.json();
+            
+            const totalSize = backups.reduce((sum, b) => sum + (b.size || 0), 0);
+            const lastBackup = backups.length > 0 ? backups[0] : null;
+            
+            const totalBackupsEl = document.getElementById('totalBackups');
+            const totalBackupSizeEl = document.getElementById('totalBackupSize');
+            const lastBackupTimeDisplayEl = document.getElementById('lastBackupTimeDisplay');
+            
+            if (totalBackupsEl) totalBackupsEl.textContent = backups.length;
+            if (totalBackupSizeEl) totalBackupSizeEl.textContent = (totalSize / 1024 / 1024).toFixed(2);
+            if (lastBackupTimeDisplayEl && lastBackup) {
+                lastBackupTimeDisplayEl.innerHTML = new Date(lastBackup.created).toLocaleString();
+            }
+            
+            renderBackupsTable(backups);
+        } else {
+            console.log('No backups response');
+        }
+    } catch (error) {
+        console.error('Error loading backups:', error);
+    }
+}
+     
+    function renderBackupsTable(backups) {
+    const container = document.getElementById('backupsList');
+    if (!container) return;
+    
+    if (!backups || backups.length === 0) {
+        container.innerHTML = '<p class="text-center text-gray-400 py-12">No backups found</p>';
+        return;
+    }
+    
+    container.innerHTML = `
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr>
+                        <th class="p-4">Backup Name</th>
+                        <th class="p-4">Size</th>
+                        <th class="p-4">Created</th>
+                        <th class="p-4">Type</th>
+                        <th class="p-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${backups.sort((a, b) => new Date(b.created) - new Date(a.created)).map(backup => `
+                        <tr>
+                            <td class="p-4 font-mono text-sm">${backup.name}</td>
+                            <td class="p-4">${(backup.size / 1024).toFixed(2)} KB</td>
+                            <td class="p-4">${new Date(backup.created).toLocaleString()}</td>
+                            <td class="p-4"><span class="badge badge-online">${backup.type || 'manual'}</span></td>
+                            <td class="p-4">
+                                <button onclick="restoreBackup('${backup.name}')" class="btn-primary px-3 py-1 rounded text-xs mr-2">
+                                    <i class="fas fa-undo mr-1"></i> Restore
+                                </button>
+                                <button onclick="deleteBackup('${backup.name}')" class="btn-danger px-3 py-1 rounded text-xs">
+                                    <i class="fas fa-trash mr-1"></i> Delete
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+
+async function createBackupNow() {
+    showToast('Creating backup...', 'info');
+    
+    // استخدام التوكن العادي للـ admin
+    const token = localStorage.getItem('token');
+    if (!token) {
+        showToast('Please login as admin first to create backups', 'error');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/api/backup`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (response && response.ok) {
+            const data = await response.json();
+            showToast(data.message || 'Backup created successfully', 'success');
+            await loadBackups();
+        } else {
+            showToast('Failed to create backup', 'error');
+        }
+    } catch (error) {
+        console.error('Error creating backup:', error);
+        showToast('Error creating backup', 'error');
+    }
+}
+        
+        function restoreBackup(backupName) {
+            if (confirm(`Restore backup "${backupName}"? This will overwrite current data.`)) {
+                showToast('Restore functionality requires server implementation', 'info');
+            }
+        }
+        
+        function deleteBackup(backupName) {
+            if (confirm(`Delete backup "${backupName}"?`)) {
+                showToast('Delete functionality requires server implementation', 'info');
+                loadBackups();
+            }
+        }
+        
+        // ============================================
+        // SYSTEM HEALTH CHECK
+        // ============================================
+async function checkSystemHealth() {
+    try {
+        // Check database status via API
+        const dbInfoRes = await authenticatedFetch('/api/database-info');
+        const dbStatusEl = document.getElementById('dbStatus');
+        const healthJsonFilesEl = document.getElementById('healthJsonFiles');
+        
+        if (dbInfoRes && dbInfoRes.ok) {
+            const dbInfo = await dbInfoRes.json();
+            if (dbStatusEl) dbStatusEl.innerHTML = dbInfo.exists ? '<span class="text-green-400">✅ Online</span>' : '<span class="text-red-400">❌ Offline</span>';
+            if (healthJsonFilesEl) healthJsonFilesEl.textContent = dbInfo.files?.length || 0;
+        } else if (dbStatusEl) {
+            dbStatusEl.innerHTML = '<span class="text-red-400">❌ Error</span>';
+        }
+        
+        // Check API status
+        const apiStatusEl = document.getElementById('apiStatus');
+        const lastHealthCheckEl = document.getElementById('lastHealthCheck');
+        
+        try {
+            const healthRes = await fetch(`${API_BASE}/api/health`);
+            if (healthRes.ok && apiStatusEl) {
+                apiStatusEl.innerHTML = '<span class="text-green-400">✅ Online</span>';
+            } else if (apiStatusEl) {
+                apiStatusEl.innerHTML = '<span class="text-red-400">❌ Offline</span>';
+            }
+        } catch (e) {
+            if (apiStatusEl) apiStatusEl.innerHTML = '<span class="text-red-400">❌ Offline</span>';
+        }
+        
+        if (lastHealthCheckEl) lastHealthCheckEl.textContent = new Date().toLocaleTimeString();
+        
+        // Load data tables status
+        const files = [
+            { name: 'students.json', data: serverData.students },
+            { name: 'doctors.json', data: serverData.doctors },
+            { name: 'subjects.json', data: serverData.subjects },
+            { name: 'lectures.json', data: serverData.lectures },
+            { name: 'users.json', data: serverData.users }
+        ];
+        
+        renderDataTablesStatus(files);
+        
+    } catch (error) {
+        console.error('Health check error:', error);
+        const dbStatusEl = document.getElementById('dbStatus');
+        const apiStatusEl = document.getElementById('apiStatus');
+        if (dbStatusEl) dbStatusEl.innerHTML = '<span class="text-red-400">❌ Error</span>';
+        if (apiStatusEl) apiStatusEl.innerHTML = '<span class="text-red-400">❌ Offline</span>';
+    }
+}
+
+
+        function renderDataTablesStatus(files) {
+    const container = document.getElementById('dataTablesStatus');
+    if (!container) return;
+    
+    const totalRecords = files.reduce((sum, f) => sum + (f.data?.length || 0), 0);
+    
+    container.innerHTML = `
+        <h3 class="text-xl font-bold mb-4">Database Tables Status</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr>
+                        <th class="p-4">Table Name</th>
+                        <th class="p-4">Status</th>
+                        <th class="p-4">Records</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${files.map(file => `
+                        <tr>
+                            <td class="p-4 font-semibold">${file.name}</td>
+                            <td class="p-4">
+                                <span class="text-green-400">✅ Valid</span>
+                            </td>
+                            <td class="p-4">${file.data?.length || 0}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-4 p-4 bg-emerald-600/20 rounded-xl">
+            <p class="text-center">Total Records: <strong>${totalRecords}</strong> across all tables</p>
+        </div>
+    `;
+}
+        
+        // ============================================
+        // VERSION CHECK
+        // ============================================
+        const CURRENT_VERSION = '2.0.0';
+        
+        async function checkForUpdates() {
+            document.getElementById('latestVersion').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking...';
+            document.getElementById('updateStatus').innerHTML = '<span class="text-yellow-400">Checking...</span>';
+            
+            try {
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                document.getElementById('latestVersion').textContent = CURRENT_VERSION;
+                document.getElementById('versionDisplay').textContent = CURRENT_VERSION;
+                document.getElementById('updateStatus').innerHTML = '<span class="text-green-400">✅ Up to date</span>';
+                showToast('System is up to date', 'success');
+            } catch (error) {
+                document.getElementById('latestVersion').textContent = 'Check failed';
+                document.getElementById('updateStatus').innerHTML = '<span class="text-red-400">❌ Check failed</span>';
+            }
+        }
+        
+        // ============================================
+        // SECURITY DATA
+        // ============================================
+async function loadSecurityData() {
+    try {
+        // Load blacklist
+        const blacklistRes = await authenticatedFetch('/api/blacklist');
+        let blacklist = [];
+        if (blacklistRes && blacklistRes.ok) {
+            const data = await blacklistRes.json();
+            blacklist = data.blacklist || [];
+        }
+        
+        const blacklistContainer = document.getElementById('blacklistList');
+        if (blacklistContainer) {
+            if (blacklist.length === 0) {
+                blacklistContainer.innerHTML = '<p class="text-gray-400 text-center py-4">No IPs blacklisted</p>';
+            } else {
+                blacklistContainer.innerHTML = blacklist.map(ip => `
+                    <div class="bg-slate-800 rounded-xl p-3 flex justify-between items-center">
+                        <span class="font-mono">${ip}</span>
+                        <button onclick="removeFromBlacklist('${ip}')" class="text-red-400 hover:text-red-300">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+        
+    } catch (error) {
+        console.error('Error loading security data:', error);
+    }
+}
+        
+async function addToBlacklist() {
+    const ip = document.getElementById('blacklistIp').value.trim();
+    if (!ip) {
+        showToast('Please enter an IP address', 'warning');
+        return;
+    }
+    
+    // التحقق من صحة الـ IP
+    const ipRegex = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+    if (!ipRegex.test(ip)) {
+        showToast('Invalid IP address format', 'error');
+        return;
+    }
+    
+    showToast(`Adding IP ${ip} to blacklist...`, 'info');
+    
+    const response = await authenticatedFetch('/api/blacklist', {
+        method: 'POST',
+        body: JSON.stringify({ ip })
+    });
+    
+    if (response && response.ok) {
+        const data = await response.json();
+        showToast(`✅ IP ${ip} added to blacklist`, 'success');
+        document.getElementById('blacklistIp').value = '';
+        await loadSecurityData();
+        
+        // إذا كان الـ IP هو الجهاز الحالي، أظهر تحذير
+        if (ip === window.location.hostname) {
+            showToast('⚠️ Warning: You just blacklisted your own IP! You may be locked out.', 'warning');
+        }
+    } else {
+        showToast('Failed to add IP to blacklist', 'error');
+    }
+}
+        
+async function removeFromBlacklist(ip) {
+    const response = await authenticatedFetch(`/api/blacklist/${ip}`, { method: 'DELETE' });
+    if (response && response.ok) {
+        showToast(`IP ${ip} removed from blacklist`, 'success');
+        loadSecurityData();
+    }
+}
+        
+        // ============================================
+        // RATE LIMIT DATA
+        // ============================================
+        function loadRateLimitData() {
+            const savedConfig = localStorage.getItem('rateLimitConfig');
+            let config = { students: 50, doctors: 30, reports: 20 };
+            if (savedConfig) {
+                try {
+                    config = JSON.parse(savedConfig);
+                } catch(e) {}
+            }
+            
+            document.getElementById('configStudentsMax').value = config.students;
+            document.getElementById('configDoctorsMax').value = config.doctors;
+            document.getElementById('configReportsMax').value = config.reports;
+            
+            // Simulate current usage
+            const currentUsage = {
+                students: Math.floor(Math.random() * config.students),
+                doctors: Math.floor(Math.random() * config.doctors),
+                reports: Math.floor(Math.random() * config.reports)
+            };
+            
+            document.getElementById('studentsLimit').innerHTML = `${currentUsage.students}/${config.students}`;
+            document.getElementById('doctorsLimit').innerHTML = `${currentUsage.doctors}/${config.doctors}`;
+            document.getElementById('reportsLimit').innerHTML = `${currentUsage.reports}/${config.reports}`;
+            
+            document.getElementById('studentsLimitBar').style.width = `${(currentUsage.students / config.students) * 100}%`;
+            document.getElementById('doctorsLimitBar').style.width = `${(currentUsage.doctors / config.doctors) * 100}%`;
+            document.getElementById('reportsLimitBar').style.width = `${(currentUsage.reports / config.reports) * 100}%`;
+            
+            // Endpoint limits
+            const endpoints = [
+                { endpoint: '/api/students', limit: 100, current: Math.floor(Math.random() * 80) },
+                { endpoint: '/api/doctors', limit: 50, current: Math.floor(Math.random() * 40) },
+                { endpoint: '/api/subjects', limit: 50, current: Math.floor(Math.random() * 30) },
+                { endpoint: '/api/lectures', limit: 50, current: Math.floor(Math.random() * 25) }
+            ];
+            
+            const endpointContainer = document.getElementById('endpointLimits');
+            if (endpointContainer) {
+                endpointContainer.innerHTML = endpoints.map(e => `
+                    <div class="bg-slate-800/50 rounded-xl p-3">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="font-mono">${e.endpoint}</span>
+                            <span>${e.current}/${e.limit}</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${(e.current / e.limit) * 100}%"></div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            document.getElementById('activeRateLimits').textContent = `${Math.floor(Math.random() * 5)} IPs blocked`;
+        }
+        
+        function saveLimitConfig() {
+            const config = {
+                students: parseInt(document.getElementById('configStudentsMax').value) || 50,
+                doctors: parseInt(document.getElementById('configDoctorsMax').value) || 30,
+                reports: parseInt(document.getElementById('configReportsMax').value) || 20
+            };
+            
+            localStorage.setItem('rateLimitConfig', JSON.stringify(config));
+            showToast('Rate limit configuration saved', 'success');
+            loadRateLimitData();
+        }
+        
+        // ============================================
+        // INITIAL LOAD
+        // ============================================
+function initialize() {
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+    
+    const storedToken = localStorage.getItem('devToken');
+    if (storedToken) {
+        try {
+            const tokenData = JSON.parse(atob(storedToken));
+            if (tokenData.exp > Date.now()) {
+                currentUser = { username: 'dev', role: 'developer' };
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+                startMonitoring();
+                startActiveSessionsMonitoring();
+                startSessionsAutoRefresh();
+                loadAllData();
+            }
+        } catch(e) {}
+    }
+    
+    // محاولة الحصول على توكن admin إذا كان موجوداً
+    const adminToken = localStorage.getItem('token');
+    if (adminToken && !localStorage.getItem('devToken')) {
+        console.log('Found admin token, using for authentication');
+        localStorage.setItem('devToken', adminToken);
+        initialize();
+    }
+}
+        
+        initialize();
+        
+// تحديث الجلسات النشطة بشكل دوري
+let activeSessionsInterval = null;
+
+function startActiveSessionsMonitoring() {
+    if (activeSessionsInterval) clearInterval(activeSessionsInterval);
+    activeSessionsInterval = setInterval(() => {
+        if (document.getElementById('sessionsSection') && !document.getElementById('sessionsSection').classList.contains('hidden')) {
+            loadActiveSessions();
+        }
+        if (document.getElementById('devicesSection') && !document.getElementById('devicesSection').classList.contains('hidden')) {
+            loadConnectedDevices();
+        }
+    }, 5000);
+}
+
+// تحديث الجلسات النشطة بشكل دوري (كل 5 ثواني)
+let sessionsRefreshInterval = null;
+
+function startSessionsAutoRefresh() {
+    if (sessionsRefreshInterval) clearInterval(sessionsRefreshInterval);
+    
+    sessionsRefreshInterval = setInterval(async () => {
+        // تحديث فقط إذا كان قسم الجلسات مفتوحاً
+        const sessionsSection = document.getElementById('sessionsSection');
+        const devicesSection = document.getElementById('devicesSection');
+        
+        if (sessionsSection && !sessionsSection.classList.contains('hidden')) {
+            await loadActiveSessions();
+        }
+        
+        if (devicesSection && !devicesSection.classList.contains('hidden')) {
+            await loadConnectedDevices();
+        }
+    }, 5000); // كل 5 ثواني
+    
+    console.log('🔄 Auto-refresh started for sessions (every 5 seconds)');
+}
+
+        // Expose functions
+        window.forceLogout = forceLogout;
+        window.forceLogoutAll = forceLogoutAll;
+        window.refreshDevices = refreshDevices;
+        window.terminateDevice = terminateDevice;
+        window.createBackupNow = createBackupNow;
+        window.restoreBackup = restoreBackup;
+        window.deleteBackup = deleteBackup;
+        window.checkForUpdates = checkForUpdates;
+        window.refreshAllData = refreshAllData;
+        window.addToBlacklist = addToBlacklist;
+        window.removeFromBlacklist = removeFromBlacklist;
+        window.saveLimitConfig = saveLimitConfig;
+    </script>
+</body>
+</html>

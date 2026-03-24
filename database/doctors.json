@@ -1,0 +1,39 @@
+[
+  {
+    "id": 1,
+    "name": "Dr. Ghada EL Taweel",
+    "username": "ghada_doc",
+    "password": "333",
+    "email": "ghada@university.edu",
+    "confirmationComment": "tsrt"
+  },
+  {
+    "id": 2,
+    "name": "Dr. Mohamed Miad",
+    "username": "miad_doc",
+    "password": "111",
+    "email": "miad@university.edu",
+    "confirmationComment": "dkdk"
+  },
+  {
+    "id": 3,
+    "name": "Dr. Marwa Mohamed",
+    "username": "marwa_doc",
+    "password": "111",
+    "email": "marwa@university.edu"
+  },
+  {
+    "id": 4,
+    "name": "Dr. Jihad Mohamed",
+    "username": "jihad_doc",
+    "password": "Doc123",
+    "email": "jihad@university.edu"
+  },
+  {
+    "id": 5,
+    "name": "Dr. Hassan El Mahdy",
+    "username": "hassan_doc",
+    "password": "Doc123",
+    "email": "hassan@university.edu"
+  }
+]
